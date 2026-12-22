@@ -1,10 +1,11 @@
 import * as THREE from 'three'
 import './style.css'
 
-type AssetId = 'rifle' | 'tank'
+type AssetId = 'girl' | 'rifle' | 'tank'
 type Asset = { id: AssetId; name: string; subtitle: string; type: string; author: string; status: string }
 
 const assets: Asset[] = [
+  { id:'girl', name:'CHECKERED GIRL', subtitle:'C-03', type:'Игровой персонаж', author:'Roblox Assets Lab · процедурная модель', status:'Первая версия персонажа' },
   { id:'rifle', name:'ASSAULT RIFLE', subtitle:'R-01', type:'Штурмовая винтовка', author:'Quaternius · CC0 / процедурные детали', status:'Демонстрационная модель' },
   { id:'tank', name:'MAIN BATTLE TANK', subtitle:'T-02', type:'Основной боевой танк', author:'Roblox Assets Lab · процедурная модель', status:'Демонстрационная модель' }
 ]
@@ -234,8 +235,119 @@ function createTank() {
   return tank
 }
 
-const models:Record<AssetId,THREE.Group>={rifle:createRifle(),tank:createTank()}
-let active:AssetId='rifle'
+
+function createGirl() {
+  const g = new THREE.Group()
+  const skin = mat(0xe7b18f,.88), skinLight = mat(0xf0c09b,.88)
+  const hair = mat(0x211b1b,.72), hairHi = mat(0x382626,.68)
+  const shirt = mat(0x873d43,.92), shirtDark = mat(0x252a30,.92), plaid = mat(0xd6c3a0,.82)
+  const denim = mat(0x303e50,.9), denimLight = mat(0x53657a,.9)
+  const ink = mat(0x171a20,.9), shoe = mat(0x25272a,.9), sole = mat(0xd6c9b5,.9)
+  const top = mat(0x20242b,.9), eye = mat(0x201918,.55), lip = mat(0x9c5658,.8)
+  const ellipsoid=(x:number,y:number,z:number,sx:number,sy:number,sz:number,m:THREE.Material)=>{
+    const o=new THREE.Mesh(new THREE.SphereGeometry(1,24,18),m)
+    o.position.set(x,y,z);o.scale.set(sx,sy,sz);o.castShadow=true;o.receiveShadow=true;g.add(o);return o
+  }
+  const box=(x:number,y:number,z:number,sx:number,sy:number,sz:number,m:THREE.Material,rz=0)=>{
+    const o=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),m)
+    o.position.set(x,y,z);o.rotation.z=rz;o.castShadow=true;o.receiveShadow=true;g.add(o);return o
+  }
+  const limb=(a:THREE.Vector3,b:THREE.Vector3,r1:number,r2:number,m:THREE.Material)=>{
+    const d=new THREE.Vector3().subVectors(b,a),o=new THREE.Mesh(new THREE.CylinderGeometry(r2,r1,d.length(),16),m)
+    o.position.copy(a).add(b).multiplyScalar(.5);o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize())
+    o.castShadow=true;o.receiveShadow=true;g.add(o);return o
+  }
+  const line=(x1:number,y1:number,x2:number,y2:number,z:number,m:THREE.Material,w=.025)=>{
+    const d=new THREE.Vector3(x2-x1,y2-y1,0),o=new THREE.Mesh(new THREE.BoxGeometry(w,d.length(),.012),m)
+    o.position.set((x1+x2)/2,(y1+y2)/2,z);o.rotation.z=-Math.atan2(d.x,d.y);g.add(o)
+  }
+  // Legs and chunky sneakers.
+  for(const side of [-1,1]){
+    const hip=new THREE.Vector3(side*.22,.02,0),knee=new THREE.Vector3(side*.25,-.58,.015),ankle=new THREE.Vector3(side*.27,-1.12,.035)
+    limb(hip,knee,.17,.135,skin);ellipsoid(knee.x,knee.y,knee.z,.14,.14,.14,skin)
+    limb(knee,ankle,.12,.095,skin)
+    ellipsoid(side*.27,-1.16,.08,.16,.12,.23,shoe)
+    box(side*.27,-1.255,.08,.29,.045,.38,sole)
+    for(let i=0;i<3;i++)line(side*.27-.07,-1.12+i*.035,side*.27+.07,-1.12+i*.035,.255,plaid,.012)
+  }
+  // Shorts, waistband and pocket seams.
+  box(0,.02,0,.76,.38,.48,denim)
+  box(0,.225,0,.77,.09,.49,denimLight)
+  box(-.19,-.12,.248,.025,.18,.018,denimLight);box(.19,-.12,.248,.025,.18,.018,denimLight)
+  box(0,.02,.252,.055,.045,.018,mat(0x9a9b8c,.8))
+  for(const x of [-.25,.25])ellipsoid(x,-.08,.24,.035,.035,.018,denimLight)
+  // Dark fitted top and plaid overshirt.
+  box(0,.77,0,.72,1.12,.4,shirtDark)
+  box(0,.68,.213,.39,.72,.035,top)
+  box(-.28,.76,.225,.19,1.02,.08,shirt)
+  box(.28,.76,.225,.19,1.02,.08,shirt)
+  box(0,.25,.225,.74,.16,.09,shirt)
+  // Shirt collar and open front edges.
+  box(-.09,1.24,.245,.19,.2,.08,plaid,-.28)
+  box(.09,1.24,.245,.19,.2,.08,plaid,.28)
+  box(-.27,.77,.272,.035,.88,.025,plaid);box(.27,.77,.272,.035,.88,.025,plaid)
+  // Plaid lines across front panels.
+  for(const y of [.38,.52,.66,.8,.94,1.08]){
+    box(-.28,y,.272,.19,.018,.012,plaid);box(.28,y,.272,.19,.018,.012,plaid)
+  }
+  for(const x of [-.34,-.21,.21,.34])box(x,.77,.276,.014,.92,.012,shirtDark)
+  // Sleeves, forearms and tattoo sleeves.
+  for(const side of [-1,1]){
+    const shoulder=new THREE.Vector3(side*.43,1.13,0),elbow=new THREE.Vector3(side*.61,.68,.015),wrist=new THREE.Vector3(side*.69,.22,.055)
+    limb(shoulder,elbow,.17,.145,shirt);ellipsoid(elbow.x,elbow.y,elbow.z,.15,.15,.15,shirt)
+    limb(elbow,wrist,.115,.085,skin)
+    // Rolled plaid cuff.
+    const cuff=new THREE.Mesh(new THREE.CylinderGeometry(.115,.13,.11,18),plaid)
+    cuff.position.set(side*.66,.48,.025);cuff.rotation.z=side*-.22;cuff.castShadow=true;g.add(cuff)
+    // Tattoo sleeve: stacked dark bands plus small geometric marks around the forearm.
+    for(let i=0;i<5;i++){
+      const y=.29+i*.075
+      const band=new THREE.Mesh(new THREE.TorusGeometry(.09+i*.002,.012,6,20),ink)
+      band.position.set(side*(.69-(.48-y)*.12),y,.055);band.rotation.x=Math.PI/2;band.rotation.z=side*-.18;g.add(band)
+    }
+    for(let i=0;i<4;i++){
+      const mark=box(side*(.69-(.48-(.32+i*.045))*.12),.32+i*.045,.133,.035,.018,.012,ink,side*.55)
+      mark.scale.set(1,1,1)
+    }
+    ellipsoid(side*.7,.17,.06,.105,.09,.1,skinLight)
+    // Extra plaid sleeve stripes.
+    for(let i=0;i<3;i++)box(side*(.48+i*.075),.91,.125,.018,.34,.012,plaid,side*-.28)
+  }
+  // Neck, face, ears and facial features.
+  box(0,1.43,0,.2,.28,.2,skin)
+  ellipsoid(0,1.92,.015,.405,.49,.34,skinLight)
+  for(const side of [-1,1]){
+    ellipsoid(side*.405,1.91,.015,.075,.12,.07,skin)
+    ellipsoid(side*.15,1.98,.315,.045,.065,.025,eye)
+    ellipsoid(side*.15,2.005,.338,.012,.018,.008,sole)
+    box(side*.15,2.09,.32,.105,.018,.025,hair,side*-.08)
+  }
+  ellipsoid(0,1.86,.345,.035,.055,.035,skin)
+  box(0,1.73,.33,.09,.018,.012,lip)
+  // Bob haircut: rounded crown, blunt back, side panels and separate fringe locks.
+  ellipsoid(0,2.18,-.055,.46,.42,.39,hair)
+  ellipsoid(0,1.88,-.19,.455,.49,.24,hair)
+  for(const side of [-1,1]){
+    ellipsoid(side*.39,1.91,-.015,.13,.43,.28,hair)
+    ellipsoid(side*.405,1.75,.04,.105,.25,.2,hairHi)
+  }
+  for(let i=0;i<7;i++){
+    const x=-.3+i*.1
+    ellipsoid(x,2.12,.285,.085,.19,.075,i%2?hair:hairHi)
+  }
+  // A few subtle hair highlights.
+  for(let i=0;i<3;i++)ellipsoid(-.22+i*.2,2.38,.06,.09,.018,.018,hairHi)
+  // Small choker and wrist accessories.
+  const choker=new THREE.Mesh(new THREE.TorusGeometry(.12,.025,8,24),ink)
+  choker.position.set(0,1.48,.015);choker.rotation.x=Math.PI/2;g.add(choker)
+  ellipsoid(-.73,.19,.055,.12,.035,.11,mat(0xb5a28c,.55,.35))
+  g.position.y=.02
+  g.name='C-03_Checkered_Girl'
+  return g
+}
+
+const models:Record<AssetId,THREE.Group>={girl:createGirl(),rifle:createRifle(),tank:createTank()}
+let active:AssetId='girl'
 let yaw=-.18,pitch=.12,zoom=1,drag=false,lx=0,ly=0
 
 function fitCamera(model:THREE.Group) {
@@ -260,11 +372,11 @@ function selectAsset(id:AssetId) {
   scene.add(models[id])
   const asset=assets.find(a=>a.id===id)!
   title!.innerHTML=asset.name+' <span>'+asset.subtitle+'</span>'
-  eyebrow!.textContent=id==='tank'?'ПРОЦЕДУРНАЯ 3D-МОДЕЛЬ · ROBLOX STYLE':'ГОТОВАЯ 3D-МОДЕЛЬ · QUATERNIUS'
-  description!.textContent=id==='tank'?'Детализированный стилизованный танк: башня, пушка, гусеницы, катки, люки и внешнее оборудование.':'Детализированная игровая винтовка. Зажми левую кнопку мыши и вращай модель. Колесо мыши — масштаб.'
+  eyebrow!.textContent=id==='girl'?'ПЕРСОНАЖ · ПРОЦЕДУРНАЯ 3D-МОДЕЛЬ':id==='tank'?'ПРОЦЕДУРНАЯ 3D-МОДЕЛЬ · ROBLOX STYLE':'ГОТОВАЯ 3D-МОДЕЛЬ · QUATERNIUS'
+  description!.textContent=id==='girl'?'Миниатюрная брюнетка с каре и чёлкой: клетчатая рубашка, короткие джинсовые шорты, тату-рукава и кеды. Перетаскивай модель мышью или пальцем, колесо — масштаб.':id==='tank'?'Детализированный стилизованный танк: башня, пушка, гусеницы, катки, люки и внешнее оборудование.':'Детализированная игровая винтовка. Зажми левую кнопку мыши и вращай модель. Колесо мыши — масштаб.'
   label!.innerHTML='<span class="live-dot"></span> LIVE PREVIEW <span class="separator">/</span> '+asset.subtitle
   details!.innerHTML='<div class="detail-block"><span class="detail-key">ТИП</span><strong>'+asset.type+'</strong></div><div class="detail-block"><span class="detail-key">МОДЕЛЬ</span><strong>3D · процедурная геометрия</strong></div><div class="detail-block"><span class="detail-key">АВТОР</span><strong>'+asset.author+'</strong></div><div class="detail-block"><span class="detail-key">СТАТУС</span><strong class="status">'+asset.status+'</strong></div>'
-  yaw=id==='tank'?.42:-.18;pitch=id==='tank'?.08:.12;zoom=1
+  yaw=id==='girl'?-.12:id==='tank'?.42:-.18;pitch=id==='girl'?.02:id==='tank'?.08:.12;zoom=1
   const center=fitCamera(models[id]);target.copy(center)
   const bounds=new THREE.Box3().setFromObject(models[id]);const sphere=bounds.getBoundingSphere(new THREE.Sphere())
   const dist=sphere.radius/Math.sin(THREE.MathUtils.degToRad(camera.fov/2))*1.32
@@ -277,7 +389,7 @@ function selectAsset(id:AssetId) {
 }
 gallery.innerHTML=assets.map(a=>'<button class="asset-card" type="button" data-asset="'+a.id+'" aria-pressed="'+(a.id===active)+'"><span class="asset-thumb '+a.id+'"><i></i></span><span class="asset-copy"><strong>'+a.name+'</strong><small>'+a.type+'</small></span><span class="asset-index">'+a.subtitle+'</span></button>').join('')
 gallery.querySelectorAll<HTMLButtonElement>('.asset-card').forEach(button=>button.addEventListener('click',()=>selectAsset(button.dataset.asset as AssetId)))
-selectAsset('rifle')
+selectAsset('girl')
 
 function resize(){
   const w=host!.clientWidth,h=host!.clientHeight
