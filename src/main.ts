@@ -347,7 +347,9 @@ function createGirl() {
 }
 
 const models:Record<AssetId,THREE.Group>={girl:createGirl(),rifle:createRifle(),tank:createTank()}
-let active:AssetId='girl'
+const requestedModel=new URLSearchParams(window.location.search).get('model')
+const initialModel:AssetId=requestedModel==='girl'||requestedModel==='rifle'||requestedModel==='tank'?requestedModel:'girl'
+let active:AssetId=initialModel
 let yaw=-.18,pitch=.12,zoom=1,drag=false,lx=0,ly=0
 
 function fitCamera(model:THREE.Group) {
@@ -368,7 +370,7 @@ function updateCamera(){
 }
 function selectAsset(id:AssetId) {
   active=id
-  scene.remove(models.rifle,models.tank)
+  scene.remove(models.girl,models.rifle,models.tank)
   scene.add(models[id])
   const asset=assets.find(a=>a.id===id)!
   title!.innerHTML=asset.name+' <span>'+asset.subtitle+'</span>'
@@ -387,9 +389,10 @@ function selectAsset(id:AssetId) {
     b.classList.toggle('active',selected);b.setAttribute('aria-pressed',String(selected))
   })
 }
+if (new URLSearchParams(window.location.search).get('model')) document.body.classList.add('standalone-model')
 gallery.innerHTML=assets.map(a=>'<button class="asset-card" type="button" data-asset="'+a.id+'" aria-pressed="'+(a.id===active)+'"><span class="asset-thumb '+a.id+'"><i></i></span><span class="asset-copy"><strong>'+a.name+'</strong><small>'+a.type+'</small></span><span class="asset-index">'+a.subtitle+'</span></button>').join('')
 gallery.querySelectorAll<HTMLButtonElement>('.asset-card').forEach(button=>button.addEventListener('click',()=>selectAsset(button.dataset.asset as AssetId)))
-selectAsset('girl')
+selectAsset(initialModel)
 
 function resize(){
   const w=host!.clientWidth,h=host!.clientHeight
