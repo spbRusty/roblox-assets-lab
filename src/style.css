@@ -100,7 +100,7 @@ footer a:hover { color: #fff; }
 /* Asset gallery */
 .gallery-section { margin: 0 0 18px; }
 .gallery-heading { display:flex; justify-content:space-between; margin: 0 0 10px; color:#829087; font: 9px 'IBM Plex Mono',monospace; letter-spacing:.13em; }
-.gallery { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+.gallery { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; }
 .asset-card {
   display:flex; align-items:center; gap:14px; min-width:0; padding:12px 14px;
   border:1px solid #303a33; background:#171e1a; color:#e4e9e5; text-align:left;
@@ -116,6 +116,10 @@ footer a:hover { color: #fff; }
 .asset-thumb.tank::before { left:10px; right:9px; top:22px; height:13px; background:#526b3c; border:2px solid #8997a0; border-radius:2px; box-shadow:0 7px 0 -2px #1b242b; }
 .asset-thumb.tank::after { left:27px; top:13px; width:25px; height:10px; background:#718b50; border-radius:3px 3px 0 0; box-shadow:24px 2px 0 -4px #8997a0; }
 .asset-thumb.tank i { left:43px; top:16px; width:27px; height:3px; background:#8997a0; }
+.asset-thumb.girl { background:linear-gradient(145deg,#3c3030,#20272b); }
+.asset-thumb.girl::before { left:28px; top:5px; width:19px; height:19px; border-radius:50% 50% 44% 44%; background:#211b1b; box-shadow:0 8px 0 2px #e7b18f; }
+.asset-thumb.girl::after { left:20px; top:25px; width:36px; height:16px; background:repeating-linear-gradient(0deg,#873d43 0 4px,#d6c3a0 4px 5px,#252a30 5px 8px); clip-path:polygon(18% 0,82% 0,100% 100%,0 100%); }
+.asset-thumb.girl i { left:26px; top:28px; width:25px; height:2px; background:#d6c3a0; box-shadow:0 5px #d6c3a0; }
 .asset-copy { display:flex; flex-direction:column; gap:5px; min-width:0; }
 .asset-copy strong { font-size:10px; letter-spacing:.05em; }
 .asset-copy small { color:#8f9b90; font-size:10px; }
