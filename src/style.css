@@ -131,3 +131,8 @@ footer a:hover { color: #fff; }
   .asset-copy strong { font-size:9px; }
   .asset-copy small { font-size:9px; }
 }
+
+/* Direct model view: ?model=girl */
+body.standalone-model .gallery-section { display:none; }
+body.standalone-model .intro { padding-bottom:28px; }
+body.standalone-model .top-note { color:#a9bd9e; }
